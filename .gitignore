@@ -1,0 +1,30 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.venv/
+venv/
+staticfiles/
+media/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# OS/IDE
+.DS_Store
+Thumbs.db
+*.log
+# Elevate local secrets
+# Copy the .example files to .env files in this folder for local runs.
+# Never commit real secrets.
+
+secrets/backend.env
+secrets/frontend.env
+backend/.env
+frontend/.env
+.env
+*.env
+!*.env.example

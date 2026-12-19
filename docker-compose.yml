@@ -1,0 +1,42 @@
+﻿services:
+  db:
+    image: postgres:16-alpine
+    env_file:
+      - ./secrets/db.env
+    ports:
+      - "5432:5432"
+    volumes:
+      - elevate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file:
+      - ./secrets/backend.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "python manage.py migrate && if [ \"$$SEED_DEMO\" = \"true\" ]; then python manage.py seed_demo; fi && python manage.py runserver 0.0.0.0:8000"
+
+  frontend:
+    build: ./frontend
+    env_file:
+      - ./secrets/frontend.env
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  elevate_pgdata:
